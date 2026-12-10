@@ -4,7 +4,7 @@ dados e cálculos de analisar_benchmarks.py. No fim, copia as tabelas e as figur
 artigo (Artigo_TCC02/tabelas e Artigo_TCC02/figuras), para que a pasta do artigo compile sozinha,
 inclusive no Overleaf: rodar este script de novo atualiza o artigo.
 
-Saídas: resultados/tabelas_benchmarks/*.tex e resultados/graficos_benchmarks/*.pdf, e as cópias em
+Saídas: resultados/tabelas/*.tex e resultados/graficos/*.pdf, e as cópias em
 Artigo_TCC02/tabelas/*.tex e Artigo_TCC02/figuras/*.pdf.
 Uso: python gerar_artigo_benchmarks.py
 """
@@ -29,8 +29,8 @@ import benchmarks
 import pipeline_base as pb
 from analisar_resultados import BASE_DIR, METRICAS_DIR, friedman_com_posthoc, holm
 
-TABELAS = BASE_DIR / "resultados" / "tabelas_benchmarks"
-GRAFICOS = BASE_DIR / "resultados" / "graficos_benchmarks"
+TABELAS = BASE_DIR / "resultados" / "tabelas"
+GRAFICOS = BASE_DIR / "resultados" / "graficos"
 ARTIGO = BASE_DIR.parent / "Artigo_TCC02"
 
 PRINCIPAIS = ["qwen", "deepseek", "claude_haiku", "gpt_luna", "gpt_mini"]
@@ -692,6 +692,47 @@ def _figura_contra_custo(valores_y: dict, custo_usd: dict, configurar_y, rotulo_
     plt.close(fig)
 
 
+def figura_media_metodos(medias: dict) -> dict:
+    """Média da métrica principal de cada método por dataset, entre os cinco econômicos (camada principal: as mesmas 100
+    perguntas para todos, então a média das médias é a média das 500 respostas). A barra é essa média; os pontos, a média
+    de cada LLM, para mostrar a dispersão entre os modelos. Os intermediários ficam fora, por responderem a outra amostra
+    (25 perguntas). As cores dos métodos são as da figura de custo × desempenho; o controle sem RAG, vazado em cinza."""
+    fig, eixos = plt.subplots(1, 3, figsize=(7.1, 2.7))
+    resultado = {}
+    for ax, nome in zip(eixos, benchmarks.DATASETS):
+        _estilo(ax)
+        ax.xaxis.grid(False)
+        ax.yaxis.grid(True, color=GRADE, linewidth=0.6)
+        por_llm = pd.DataFrame({llm: medias[nome, llm] for llm in PRINCIPAIS}).reindex(ab.METODOS)
+        media = por_llm.mean(axis=1)
+        resultado[nome] = media
+        melhores = empatados_no_maior(media[ab.METODOS_RAG])
+        for i, m in enumerate(ab.METODOS):
+            if m == "sem_rag":
+                ax.bar(i, media[m], width=0.72, facecolor="white", edgecolor=CINZA, linewidth=1.2, zorder=2)
+            else:
+                ax.bar(i, media[m], width=0.72, color=COR_METODO[m], edgecolor="white", linewidth=0.8, zorder=2)
+            # Pontos de cada LLM, lado a lado na ordem fixa dos modelos (sem sorteio, para a figura ser reprodutível).
+            xs = i + np.linspace(-0.2, 0.2, len(PRINCIPAIS))
+            ax.scatter(xs, por_llm.loc[m].values, s=7, color=TEXTO, edgecolor="white", linewidth=0.4, zorder=4)
+            ax.annotate(num(media[m]), (i, max(media[m], por_llm.loc[m].max())), xytext=(0, 2.5),
+                        textcoords="offset points", ha="center", va="bottom", fontsize=6.2,
+                        color=TEXTO, fontweight="bold" if m in melhores else "normal")
+        ax.set_xticks(range(len(ab.METODOS)), [ab.NOME_METODO[m] for m in ab.METODOS], rotation=40, ha="right", fontsize=7)
+        docugami = nome == "docugami_10q"  # escala própria: a métrica fica abaixo de 0,25
+        ax.set_ylim(0, 0.3 if docugami else 1.0)
+        ax.yaxis.set_major_locator(plt.MultipleLocator(0.05 if docugami else 0.2))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:g}".replace(".", ",")))
+        ax.set_title(f"{NOME_DATASET[nome]}\n({METRICA_CURTA[nome]})", fontsize=8, color=TEXTO, pad=4)
+    legenda = [plt.Rectangle((0, 0), 1, 1, facecolor=CINZA, label="Barra: média dos cinco LLMs econômicos"),
+               plt.Line2D([], [], marker="o", linestyle="", color=TEXTO, markersize=3.2, label="Ponto: média de cada LLM econômico")]
+    fig.legend(handles=legenda, loc="lower center", ncol=2, frameon=False, fontsize=7.3, bbox_to_anchor=(0.5, -0.03))
+    fig.tight_layout(rect=(0, 0.06, 1, 1), w_pad=1.0)
+    fig.savefig(GRAFICOS / "media_metodos.pdf", bbox_inches="tight")
+    plt.close(fig)
+    return resultado
+
+
 def figura_ordem_metodos(resumo: dict, caminhos=None, casas: int = 2):
     """Generalização: métrica principal nas 25 perguntas, 7 LLMs × 6 métodos; cor = posição do método
     dentro do LLM (mais escuro = melhor). `caminhos` e `casas` servem para reaproveitar o desenho com
@@ -910,6 +951,8 @@ def main():
     rag = tabela_ragas()
     bancos, stuff = tabela_bancos()
     figura_efeito_rag(medias)
+    media_metodos = figura_media_metodos(medias)
+    print("Média dos cinco econômicos por método:\n" + pd.DataFrame(media_metodos).round(4).to_string())
     figura_ordem_metodos(resumo)
     figura_custo_desempenho(medias, custo_usd)
     figura_custo_tokens(tokens_por_pergunta, custo_usd)

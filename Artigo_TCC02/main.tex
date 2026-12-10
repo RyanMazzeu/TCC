@@ -33,12 +33,30 @@
 \graphicspath{{figuras/}}
 \newcommand{\tabela}[1]{\input{tabelas/#1.tex}}
 
+% Foto das biografias (sections/08-autores.tex), no tamanho do template: 1 in x 1,25 in. Procura
+% figuras/autores/<nome>.jpg e depois .png; sem o arquivo, desenha uma caixa "FOTO" no lugar.
+\newcommand{\fotoautor}[1]{%
+  \IfFileExists{figuras/autores/#1.jpg}%
+    {\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{autores/#1.jpg}}%
+    {\IfFileExists{figuras/autores/#1.png}%
+      {\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{autores/#1.png}}%
+      {{\setlength{\fboxsep}{0pt}\framebox{\begin{minipage}[c][\dimexpr1.25in-2\fboxrule][c]{\dimexpr1in-2\fboxrule}\centering FOTO\end{minipage}}}}}}
+
 % O template define TABLE/FIGURE em inglês; o babel troca por Tabela/Figura no início do
 % documento. Mantém a caixa alta do padrão IEEE, em português.
 \addto\captionsbrazil{%
   \renewcommand{\tablename}{TABELA}%
   \renewcommand{\figurename}{FIGURA}%
   \renewcommand{\refname}{Referências}%
+}
+
+% Metadados do PDF (título, autores, assunto). O hyperref, que faria isso, muda os links do template; o
+% \pdfinfo do pdfTeX grava direto, com os textos em UTF-16 (hexadecimal) para os acentos saírem certos.
+\pdfinfo{
+  /Title <FEFF004D006100780069006D0069007A0061006E0064006F00200065006600690063006900EA006E0063006900610020006400650020005200410047003A00200075006D006100200061006E00E1006C00690073006500200063006F006D007000610072006100740069007600610020006400650020006D00E90074006F0064006F00730020005200410047>%  Maximizando eficiência de RAG: uma análise comparativa de métodos RAG
+  /Author <FEFF00410066006F006E0073006F002000480065006E0072006900710075006500730020004D0061007300730075006E006100720069002C0020005200790061006E00200041006C0076006500730020004D0061007A007A00650075002000650020004300610072006C006F0073002000480065006E00720069007100750065002000560061006C00E900720069006F0020006400650020004D006F007200610065007300200028006F007200690065006E007400610064006F00720029>%  Afonso Henriques Massunari, Ryan Alves Mazzeu e Carlos Henrique Valério de Moraes (orientador)
+  /Subject <FEFF00540072006100620061006C0068006F00200064006500200043006F006E0063006C0075007300E3006F00200064006500200043007500720073006F002C00200045006E00670065006E0068006100720069006100200064006500200043006F006D007000750074006100E700E3006F002C00200055006E00690076006500720073006900640061006400650020004600650064006500720061006C0020006400650020004900740061006A0075006200E1>%  Trabalho de Conclusão de Curso, Engenharia de Computação, Universidade Federal de Itajubá
+  /Keywords <FEFF006700650072006100E700E3006F002000610075006D0065006E007400610064006100200070006F007200200072006500630075007000650072006100E700E3006F002C0020005200410047002C0020006D006F00640065006C006F00730020006400650020006C0069006E00670075006100670065006D002C002000620061006E0063006F0020007600650074006F007200690061006C002C002000520041004700410053>%  geração aumentada por recuperação, RAG, modelos de linguagem, banco vetorial, RAGAS
 }
 
 \begin{document}
@@ -65,10 +83,13 @@
 \input{sections/03-metodologia.tex}
 \input{sections/04-resultados_e_discussao.tex}
 \input{sections/05-conclusao.tex}
-\input{sections/06-agradecimentos.tex}
+\input{sections/06-anexo.tex}
+\input{sections/07-agradecimentos.tex}
 
 \bibliographystyle{IEEEtran}
 \bibliography{referencias}
+
+\input{sections/08-autores.tex}
 
 \EOD
 

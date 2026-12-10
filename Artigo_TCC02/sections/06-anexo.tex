@@ -1,0 +1,15 @@
+% Anexo com o repositório do trabalho, no lugar que o template reserva a apêndices e anexos (depois
+% da conclusão, antes dos agradecimentos). O \appendices da classe escreve "APPENDIX" em inglês e
+% deixa um ponto solto no texto, por isso o título é montado à mão.
+
+\section*{Anexo A. Repositório do trabalho}
+
+O código, os dados e os resultados deste trabalho estão disponíveis em \url{https://github.com/RyanMazzeu/TCC}, sob a licença Apache 2.0. O repositório reúne:
+\begin{itemize}
+  \item os scripts que baixam e preparam os três conjuntos de dados, constroem os índices do banco vetorial, executam os seis métodos e o controle sem recuperação, avaliam as respostas, fazem a análise estatística e geram todas as tabelas e figuras deste artigo (\path{Pesquisa/scripts});
+  \item o registro de cada execução, com a pergunta, os fragmentos recuperados, a resposta, os tokens, os tempos e a versão do modelo (\path{Pesquisa/resultados/metricas});
+  \item os prompts enviados aos LLMs, exatamente como foram enviados (\path{Prompts});
+  \item a lista das 300 perguntas da amostra, com os quatro fragmentos recuperados para cada uma e o gabarito (\path{Pesquisa/resultados});
+  \item o código-fonte deste artigo em \LaTeX{} (\path{Artigo_TCC02}).
+\end{itemize}
+Como os registros de todas as execuções já estão no repositório, a análise, as tabelas e as figuras podem ser refeitas sem nenhuma chamada às APIs dos modelos. A ordem das etapas para reproduzir os experimentos está no arquivo \path{README.md}.
